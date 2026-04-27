@@ -99,9 +99,12 @@ func getAllNonEmptyAeroSpaceIDs() ([]string, error) {
 		if monitorSpacesErr != nil {
 			return nil, monitorSpacesErr
 		}
-
-		spaceStrs := strings.Split(*spacesRes, "\n")
+		trimmed := strings.TrimSpace(*spacesRes)
+		spaceStrs := strings.Split(trimmed, "\n")
 		for _, space := range spaceStrs {
+			if len(space) < 1 {
+				continue
+			}
 			if _, included := spaceMap[space]; !included {
 				spaceMap[space] = true
 				ids = append(ids, space)
@@ -543,15 +546,13 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 				backgroundBorderColor: "0x30FFFFFF",
 			}
 
-			if spaceBracketNeedsRebuild {
+			bracketExists := existing.items[spaceBracketID]
+			if spaceBracketNeedsRebuild && bracketExists {
 				spaceArgs = append(spaceArgs, spaceBracket.removeArgs()...)
 			}
-
-			if _, bracketExists := existing.items[spaceBracketID]; !bracketExists || spaceBracketNeedsRebuild {
+			if !bracketExists || spaceBracketNeedsRebuild {
 				spaceArgs = append(spaceArgs, spaceBracket.toAddArgs()...)
-				// spaceArgs = append(spaceArgs, spaceBracket.toSetArgs()...)
 			}
-			// spaceArgs = append(spaceArgs, spaceBracket.toAddArgs()...)
 			spaceArgs = append(spaceArgs, spaceBracket.toSetArgs()...)
 		}
 		newestShape.hasBracket = true
@@ -637,7 +638,6 @@ func program() error {
 	}
 
 	sender := os.Getenv("SENDER")
-	fmt.Println(sender)
 	updateRequirements := session.getUpdateRequirements(existing, sender)
 
 	commands := session.calculate(*existing, updateRequirements)
@@ -645,12 +645,10 @@ func program() error {
 }
 
 func main() {
-	// dur := time.Now()
 	err := program()
 	if err != nil {
 		log.Fatalln(err)
 	}
-	// fmt.Println(time.Since(dur))
 	os.Exit(0)
 }
 
