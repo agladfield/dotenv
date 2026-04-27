@@ -430,8 +430,16 @@ type requirements struct {
 func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 	consumedSpaces := map[string]bool{}
 	args := []string{}
+	var needsReOrder = false
+	if len(existing.spaces) < len(s.workspaces) {
+		needsReOrder = true
+	}
 	// check for deletion
+	newestOrder := seshShape{
+		spaces: map[string]seshSpaceShape{},
+	}
 	for sid, space := range s.workspaces {
+		newestShape := seshSpaceShape{}
 		spaceScript := fmt.Sprintf("aerospace workspace %s", space.space)
 		// number item
 		spaceArgs := []string{}
@@ -441,6 +449,7 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 		if len(space.windows) != int(existSpace.windows) {
 			spaceBracketNeedsRebuild = true
 			if len(space.windows) < int(existSpace.windows) {
+				// shortened
 				for i := range existSpace.windows {
 					if int(i) > (len(space.windows) - 1) {
 						windowItemID := fmt.Sprintf("space.%s.app%d", space.space, i)
@@ -448,7 +457,8 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 					}
 				}
 			} else {
-				//
+				// lengthened
+				needsReOrder = true
 			}
 		}
 
@@ -466,6 +476,7 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 			spaceArgs = append(spaceArgs, numItem.toAddArgs()...)
 			spaceArgs = append(spaceArgs, numItem.toSetArgs()...)
 		}
+		newestShape.hasNum = true
 
 		spaceChildren := []string{numItemID}
 		if req.updateApps || spaceBracketNeedsRebuild {
@@ -497,6 +508,7 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 				// otherwise do set only
 			}
 		}
+		newestShape.windows = int8(len(space.windows))
 
 		if sid < len(s.workspaces)-1 {
 			spacerItemID := fmt.Sprintf("space.%s.spacer", space.space)
@@ -508,6 +520,7 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 				spaceArgs = append(spaceArgs, spacerItem.toAddArgs()...)
 				spaceArgs = append(spaceArgs, spacerItem.toSetArgs()...)
 			}
+			newestShape.hasSpacer = true
 		}
 
 		if req.updateWorkspace || spaceBracketNeedsRebuild {
@@ -515,12 +528,6 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 			if space.space == s.focusedSpace {
 				bracketColor = "0x88ffffff"
 			}
-
-			// color=0x40ffffff
-			// borderColor=0x30FFFFFF
-			// borderWidth=2
-			// height=30
-			// radius=20
 
 			// bracket
 			spaceBracketID := fmt.Sprintf("bracket.space.%s", space.space)
@@ -547,6 +554,8 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 			// spaceArgs = append(spaceArgs, spaceBracket.toAddArgs()...)
 			spaceArgs = append(spaceArgs, spaceBracket.toSetArgs()...)
 		}
+		newestShape.hasBracket = true
+		newestOrder.spaces[space.space] = newestShape
 		consumedSpaces[space.space] = true
 
 		args = append(args, spaceArgs...)
@@ -571,6 +580,34 @@ func (s *aeroSession) calculate(existing seshShape, req requirements) []string {
 			// eraseArgs = append(eraseArgs, "--remove", fmt.Sprintf("bracket.space.%s", es))
 			args = append(args, eraseArgs...)
 		}
+	}
+
+	if needsReOrder {
+		reorderArgs := []string{"--reorder"}
+		for _, oS := range s.order {
+			newShape, exists := newestOrder.spaces[oS]
+			if !exists {
+				// should never reach here
+				continue
+			}
+			// num
+			if newShape.hasNum {
+				reorderArgs = append(reorderArgs, fmt.Sprintf("space.%s.num", oS))
+			}
+			// apps
+			for i := range newShape.windows {
+				reorderArgs = append(reorderArgs, fmt.Sprintf("space.%s.app%d", oS, i))
+			}
+			// spacer if has spacer
+			if newShape.hasSpacer {
+				reorderArgs = append(reorderArgs, fmt.Sprintf("space.%s.spacer", oS))
+			}
+			// bracket
+			if newShape.hasBracket {
+				reorderArgs = append(reorderArgs, fmt.Sprintf("bracket.space.%s", oS))
+			}
+		}
+		args = append(args, reorderArgs...)
 	}
 
 	return args
