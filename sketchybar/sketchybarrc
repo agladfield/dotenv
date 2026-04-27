@@ -126,14 +126,14 @@ source "$ITEM_DIR/spaces.sh"
 # https://felixkratz.github.io/SketchyBar/config/events
 
 sketchybar --add item clock right \
-           --set clock update_freq=10 width=135 script="$PLUGIN_DIR/clock.sh" label.padding_right=10  click_script="osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\" to perform action \"AXPress\" of menu bar item 2 of menu bar 1' &>/dev/null"\
+           --set clock update_freq=10 width=133 script="$PLUGIN_DIR/clock.sh" label.padding_right=10  click_script="osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\" to perform action \"AXPress\" of menu bar item 2 of menu bar 1' &>/dev/null"\
            --add item cc right \
-           --set cc icon="􀜊" width=30 icon.font="SF Pro:Regular:14" click_script="osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\" to perform action \"AXPress\" of menu bar item 5 of menu bar 1' &>/dev/null" \
+           --set cc icon="􀜊" width=28 icon.font="SF Pro:Regular:14" click_script="osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\" to perform action \"AXPress\" of menu bar item 5 of menu bar 1' &>/dev/null" \
            --add item battery right \
-           --set battery label.drawing=off width=30 icon.font="SF Pro:Regular:16" update_freq=120 script="$PLUGIN_DIR/battery.sh" click_script="osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\" to perform action \"AXPress\" of menu bar item 1 of menu bar 1' &>/dev/null" \
+           --set battery label.drawing=off width=36 icon.font="SF Pro:Regular:16" update_freq=120 script="$PLUGIN_DIR/battery.sh" click_script="osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\" to perform action \"AXPress\" of menu bar item 1 of menu bar 1' &>/dev/null" \
            --subscribe battery system_woke power_source_change \
            --add item net right \
-           --set net icon="􀙇" script="$PLUGIN_DIR/network.sh" width=35 icon.font="SF Pro:Regular:16" label.drawing=off update_freq=30 updates=on click_script="osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\" to perform action \"AXPress\" of menu bar item 4 of menu bar 1' &>/dev/null" \
+           --set net icon="􀙇" script="$PLUGIN_DIR/network.sh" width=38 icon.font="SF Pro:Regular:16" label.drawing=off update_freq=30 updates=on click_script="osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\" to perform action \"AXPress\" of menu bar item 4 of menu bar 1' &>/dev/null" \
            --subscribe net wifi_change
 
 source $ITEM_DIR/spotify.sh
@@ -165,6 +165,3 @@ sketchybar --add bracket RightSide \
 
 ##### Force all scripts to run the first time (never do this in a script) #####
 sketchybar --update
-
-
-# osascript -e 'tell application "System Events" to tell process "Finder" to click menu bar item 1 of menu bar 1'
