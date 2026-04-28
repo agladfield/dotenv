@@ -19,10 +19,13 @@ case "${PERCENTAGE}" in
   *) ICON="􀛪"
 esac
 
+WIDTH=36
+
 if [[ "$CHARGING" != "" ]]; then
   ICON="􀋦"
+  WIDTH=24
 fi
 
 # The item invoking this script (name $NAME) will get its icon and label
 # updated with the current battery status
-sketchybar --set "$NAME" icon="$ICON" label="${PERCENTAGE}%"
+sketchybar --set "$NAME" icon="$ICON" width=$WIDTH
